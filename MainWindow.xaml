@@ -1,0 +1,315 @@
+<Window x:Class="NasaApp.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:automation="clr-namespace:System.Windows.Automation;assembly=PresentationCore"
+        Title="DStretch — декорреляционное растяжение"
+        Width="1280" Height="820" MinWidth="1000" MinHeight="650"
+        WindowStartupLocation="CenterScreen"
+        Background="#F3F6FB"
+        FontFamily="Segoe UI">
+    <Window.Resources>
+        <Style x:Key="CommandButton" TargetType="Button">
+            <Setter Property="Height" Value="42" />
+            <Setter Property="Padding" Value="20,0" />
+            <Setter Property="Margin" Value="0,0,10,0" />
+            <Setter Property="Foreground" Value="#24364B" />
+            <Setter Property="Background" Value="#EDF2F8" />
+            <Setter Property="BorderBrush" Value="#D8E1EC" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Border"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="8"
+                                SnapsToDevicePixels="True">
+                            <ContentPresenter HorizontalAlignment="Center"
+                                              VerticalAlignment="Center"
+                                              RecognizesAccessKey="True" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Border" Property="Background" Value="#E2EAF4" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Border" Property="Opacity" Value="0.8" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Border" Property="Opacity" Value="0.4" />
+                                <Setter Property="Cursor" Value="Arrow" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="PrimaryButton" TargetType="Button" BasedOn="{StaticResource CommandButton}">
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="Background" Value="#346FE5" />
+            <Setter Property="BorderBrush" Value="#346FE5" />
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#285FCE" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="PanelTitle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="17" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="#182B42" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style x:Key="DetailText" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Foreground" Value="#718198" />
+            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+        </Style>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <Border Grid.Row="0" Background="#142B49" Padding="30,24">
+            <Grid>
+                <StackPanel>
+                    <TextBlock Text="DStretch" Foreground="White" FontSize="30" FontWeight="Bold" />
+                    <TextBlock Margin="0,5,0,0"
+                               Text="Декорреляционное растяжение цветов по алгоритму NASA / JPL"
+                               Foreground="#C5D6EB" FontSize="14" />
+                </StackPanel>
+                <Border HorizontalAlignment="Right" VerticalAlignment="Center"
+                        Background="#24496F" CornerRadius="7" Padding="12,7">
+                    <TextBlock x:Name="AlgorithmBadgeText" Text="XPLOR · YXX · 8 BIT" Foreground="#D7E9FF"
+                               FontSize="11" FontWeight="SemiBold" />
+                </Border>
+            </Grid>
+        </Border>
+
+        <Border Grid.Row="1" Margin="24,20,24,0" Padding="16"
+                Background="White" BorderBrush="#E0E7F0" BorderThickness="1" CornerRadius="12">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Button x:Name="LoadButton" Grid.Column="0" Style="{StaticResource CommandButton}"
+                            Content="Загрузить изображение" Click="LoadButton_Click" MinWidth="210"
+                            automation:AutomationProperties.AutomationId="LoadImageButton"
+                            automation:AutomationProperties.Name="Загрузить изображение" />
+                    <Button x:Name="ProcessButton" Grid.Column="1" Style="{StaticResource PrimaryButton}"
+                            Content="Применить DStretch" Click="ProcessButton_Click" IsEnabled="False" MinWidth="210"
+                            automation:AutomationProperties.AutomationId="ProcessImageButton"
+                            automation:AutomationProperties.Name="Применить DStretch" />
+                    <Button x:Name="SaveButton" Grid.Column="2" Style="{StaticResource CommandButton}"
+                            Content="Скачать результат" Click="SaveButton_Click" IsEnabled="False"
+                            MinWidth="210"
+                            automation:AutomationProperties.AutomationId="SaveResultButton"
+                            automation:AutomationProperties.Name="Скачать результат" />
+                </Grid>
+                <TextBlock Grid.Row="1" Text="Поддерживаются PNG, JPEG, BMP, TIFF и GIF"
+                           Margin="0,10,0,0" Foreground="#7B8999" FontSize="12" />
+            </Grid>
+        </Border>
+
+        <Border x:Name="SettingsPanel" Grid.Row="2" Margin="24,12,24,0" Padding="16,10"
+                Background="White" BorderBrush="#E0E7F0" BorderThickness="1" CornerRadius="12">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock Text="Режим" VerticalAlignment="Center" Margin="0,0,10,0"
+                                   Foreground="#53667B" FontSize="13" FontWeight="SemiBold" />
+                        <RadioButton x:Name="XplorModeRadio" Content="Xplor" IsChecked="True"
+                                     Checked="SettingsChanged" VerticalAlignment="Center" Margin="0,0,14,0"
+                                     ToolTip="Смешивает четыре цветовых преобразования. Подходит для поиска малозаметных пигментов." />
+                        <RadioButton x:Name="RgbModeRadio" Content="RGB" Checked="SettingsChanged"
+                                     VerticalAlignment="Center" Margin="0,0,24,0"
+                                     ToolTip="Классическое растяжение каналов RGB без настроек Xplor." />
+                    </StackPanel>
+                    <Button x:Name="ResetSettingsButton" Grid.Column="1" Style="{StaticResource CommandButton}"
+                            Content="Сбросить настройки" Click="ResetSettingsButton_Click"
+                            Height="32" Padding="12,0" Margin="0"
+                            ToolTip="Вернуть Xplor, масштаб 15 и значения S1/S2 −0,55."
+                            automation:AutomationProperties.AutomationId="ResetSettingsButton"
+                            automation:AutomationProperties.Name="Сбросить настройки" />
+                </Grid>
+
+                <Grid x:Name="XplorSettingsPanel" Grid.Row="1" Margin="0,10,0,2">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Grid.Column="0" Margin="0,0,20,0" ToolTipService.ShowDuration="30000">
+                        <StackPanel.ToolTip>
+                            <ToolTip>
+                                <TextBlock MaxWidth="380" TextWrapping="Wrap"
+                                           Text="Масштаб задаёт силу цветового растяжения. Чем больше значение, тем сильнее проявляются различия цветов, но тем заметнее шум и возможны выходы за пределы диапазона. Ползунок: 1–50. Для начала обычно подходит 15." />
+                            </ToolTip>
+                        </StackPanel.ToolTip>
+                        <Grid>
+                            <TextBlock Text="Масштаб усиления" VerticalAlignment="Center"
+                                       Foreground="#53667B" FontSize="13" />
+                            <TextBox x:Name="ScaleTextBox" Text="15" Width="64" Height="30"
+                                     HorizontalAlignment="Right" Padding="6,3" VerticalContentAlignment="Center"
+                                     TextChanged="SettingsChanged"
+                                     automation:AutomationProperties.AutomationId="ScaleInput" />
+                        </Grid>
+                        <Slider x:Name="ScaleSlider" Minimum="1" Maximum="50" Value="15"
+                                TickFrequency="0.5" TickPlacement="BottomRight" IsSnapToTickEnabled="True"
+                                AutoToolTipPlacement="TopLeft" Margin="0,5,0,0"
+                                ValueChanged="SettingSlider_ValueChanged"
+                                automation:AutomationProperties.AutomationId="ScaleSlider" />
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="1" Margin="0,0,20,0" ToolTipService.ShowDuration="30000">
+                        <StackPanel.ToolTip>
+                            <ToolTip>
+                                <TextBlock MaxWidth="400" TextWrapping="Wrap"
+                                           Text="S1 смешивает группы YRD/YRE и YBK/YYE. При 0 используются YRD/YRE, при +1 — YBK/YYE. Отрицательные значения усиливают различие между группами. Параметр меняет оттенки и видимость пигментов. Обычное значение: −0,55." />
+                            </ToolTip>
+                        </StackPanel.ToolTip>
+                        <Grid>
+                            <TextBlock Text="S1 — каналы" VerticalAlignment="Center"
+                                       Foreground="#53667B" FontSize="13" />
+                            <TextBox x:Name="XplorS1TextBox" Text="-0.55" Width="64" Height="30"
+                                     HorizontalAlignment="Right" Padding="6,3" VerticalContentAlignment="Center"
+                                     TextChanged="SettingsChanged"
+                                     automation:AutomationProperties.AutomationId="XplorS1Input" />
+                        </Grid>
+                        <Slider x:Name="XplorS1Slider" Minimum="-1" Maximum="1" Value="-0.55"
+                                TickFrequency="0.05" TickPlacement="BottomRight" IsSnapToTickEnabled="True"
+                                AutoToolTipPlacement="TopLeft" Margin="0,5,0,0"
+                                ValueChanged="SettingSlider_ValueChanged"
+                                automation:AutomationProperties.AutomationId="XplorS1Slider" />
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="2" ToolTipService.ShowDuration="30000">
+                        <StackPanel.ToolTip>
+                            <ToolTip>
+                                <TextBlock MaxWidth="400" TextWrapping="Wrap"
+                                           Text="S2 смешивает пары YRD ↔ YRE и YBK ↔ YYE. При 0 используются YRD/YBK, при +1 — YRE/YYE. Отрицательные значения усиливают различие внутри пар. Параметр определяет, какие цвета и пигменты станут заметнее. Обычное значение: −0,55." />
+                            </ToolTip>
+                        </StackPanel.ToolTip>
+                        <Grid>
+                            <TextBlock Text="S2 — пары каналов" VerticalAlignment="Center"
+                                       Foreground="#53667B" FontSize="13" />
+                            <TextBox x:Name="XplorS2TextBox" Text="-0.55" Width="64" Height="30"
+                                     HorizontalAlignment="Right" Padding="6,3" VerticalContentAlignment="Center"
+                                     TextChanged="SettingsChanged"
+                                     automation:AutomationProperties.AutomationId="XplorS2Input" />
+                        </Grid>
+                        <Slider x:Name="XplorS2Slider" Minimum="-1" Maximum="1" Value="-0.55"
+                                TickFrequency="0.05" TickPlacement="BottomRight" IsSnapToTickEnabled="True"
+                                AutoToolTipPlacement="TopLeft" Margin="0,5,0,0"
+                                ValueChanged="SettingSlider_ValueChanged"
+                                automation:AutomationProperties.AutomationId="XplorS2Slider" />
+                    </StackPanel>
+                </Grid>
+            </Grid>
+        </Border>
+
+        <Grid Grid.Row="3" Margin="24,12,24,20">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="20" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <Border Grid.Column="0" Background="White" BorderBrush="#E0E7F0"
+                    BorderThickness="1" CornerRadius="12">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    <Grid Margin="20,17,20,14">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource PanelTitle}" Text="1. Исходное изображение" />
+                            <TextBlock x:Name="SourceDetailsText" Style="{StaticResource DetailText}"
+                                       Margin="0,4,0,0" Text="Файл ещё не выбран" />
+                        </StackPanel>
+                        <TextBlock HorizontalAlignment="Right" VerticalAlignment="Top"
+                                   Text="RGB" Foreground="#346FE5" FontSize="12" FontWeight="SemiBold" />
+                    </Grid>
+                    <Border Grid.Row="1" Margin="14,0,14,14" Background="#E9EEF5" CornerRadius="8">
+                        <Grid>
+                            <Image x:Name="OriginalImage" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality" />
+                            <StackPanel x:Name="OriginalPlaceholder" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                <TextBlock Text="Изображение" TextAlignment="Center"
+                                           FontSize="17" FontWeight="SemiBold" Foreground="#6E7F93" />
+                                <TextBlock Text="Нажмите «Загрузить изображение»" TextAlignment="Center"
+                                           Margin="0,8,0,0" FontSize="13" Foreground="#8B99A9" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                </Grid>
+            </Border>
+
+            <Border Grid.Column="2" Background="White" BorderBrush="#D6E2F3"
+                    BorderThickness="1" CornerRadius="12">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    <Grid Margin="20,17,20,14">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource PanelTitle}" Text="2. Результат DStretch" />
+                            <TextBlock x:Name="ResultDetailsText" Style="{StaticResource DetailText}"
+                                       Margin="0,4,0,0" Text="Здесь появится обработанное изображение" />
+                        </StackPanel>
+                        <TextBlock HorizontalAlignment="Right" VerticalAlignment="Top"
+                                   Text="ENHANCED" Foreground="#346FE5" FontSize="12" FontWeight="SemiBold" />
+                    </Grid>
+                    <Border Grid.Row="1" Margin="14,0,14,14" Background="#E9EEF5" CornerRadius="8">
+                        <Grid>
+                            <Image x:Name="ResultImage" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality" />
+                            <StackPanel x:Name="ResultPlaceholder" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                <TextBlock Text="Усиленные цвета" TextAlignment="Center"
+                                           FontSize="17" FontWeight="SemiBold" Foreground="#6E7F93" />
+                                <TextBlock Text="Загрузите файл и примените алгоритм" TextAlignment="Center"
+                                           Margin="0,8,0,0" FontSize="13" Foreground="#8B99A9" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <Border Grid.Row="4" Background="#E8EEF6" Padding="25,12">
+            <Grid>
+                <TextBlock x:Name="StatusText" Text="Готово к загрузке"
+                           Foreground="#53667B" FontSize="12" VerticalAlignment="Center" />
+                <TextBlock x:Name="AlgorithmDetailsText" HorizontalAlignment="Right"
+                           Text="YRD / YBK / YRE / YYE → четыре матрицы → смешивание Xplor"
+                           Foreground="#7A8A9D" FontSize="11" VerticalAlignment="Center" />
+            </Grid>
+        </Border>
+    </Grid>
+</Window>
